@@ -1,0 +1,5 @@
+*.exe
+/英雄版本查询.html
+node_modules/
+__pycache__/
+*.tmp

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>峡谷档案 · 英雄版本查询</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#192b3c;--muted:#627286;--bg:#f3f6f8;--rule:#e1e8ed;--teal:#007e74;--side:#122234}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+button{border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #3ac7bb;outline-offset:2px}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}
+svg{width:18px;height:18px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+aside{position:fixed;inset:0 auto 0 0;width:282px;display:flex;flex-direction:column;background:var(--side);color:white;z-index:3}
+.brand{padding:26px 22px 21px;display:flex;align-items:center;gap:12px}
+.brand svg{width:39px;height:39px;color:#70dfc7}
+.brand b{font-size:21px;letter-spacing:2px}
+.brand p{font-size:12px;color:#aebdce;letter-spacing:1px}
+.search{margin:0 16px;display:flex;gap:8px;align-items:center;padding:10px 12px;border:1px solid #45576a;background:#213248;border-radius:9px;color:#c1cedd}
+.search:focus-within{border-color:#70dfc7}.search input{background:none;outline:none;border:none;color:white;width:100%;min-width:0;font-size:14px}
+input::placeholder{color:#a6b6c9}
+#total{font-size:12px;color:#a7b8c9;padding:18px 22px 9px;display:flex;justify-content:space-between}
+#list{flex:1;overflow:auto;padding:0 12px 15px;scrollbar-width:thin;scrollbar-color:#43566b transparent}
+.pick{display:flex;width:100%;align-items:center;padding:9px 11px;gap:12px;border-radius:8px;text-align:left;line-height:1.5;margin:2px 0}
+.pick:hover{background:#20374c}
+.pick[aria-current=true]{background:#21484e;box-shadow:inset 3px 0 #62dfbf;color:#9ef6dd}
+.pick strong{font-size:14px;font-weight:600}
+.pick small{display:block;font-size:12px;color:#adc0d1}.pick span:last-child{margin-left:auto;font-size:12px;color:#a9bdce}
+.face{display:inline-block;flex-shrink:0;width:38px;height:38px;border-radius:8px;background-size:1000% 300%;box-shadow:inset 0 0 0 1px #ffffff2e}
+footer{padding:15px 20px;border-top:1px solid #ffffff18;display:flex;justify-content:space-between;font-size:12px;color:#c4d3e2}
+footer button:hover{color:#70dfc7}
+main{margin-left:282px;padding:0 clamp(22px,4vw,78px) 52px}
+.wrap{max-width:1100px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0;color:var(--muted);font-size:13px}
+.top b{font-weight:600;color:#314962}
+.top button{display:inline-flex;align-items:center;gap:5px}
+.hero{display:flex;align-items:center;gap:18px;padding:9px 0 26px}
+.hero .face{width:64px;height:64px;border-radius:14px;outline:1px solid #c1d3dc;outline-offset:3px}
+h1{font-size:28px;line-height:1.45;letter-spacing:.5px}
+h1 small{display:inline-block;font-size:15px;font-weight:500;color:var(--muted);margin-left:12px}
+.hero p{color:#607187;font-size:13px;margin-top:5px}
+#download{margin-left:auto;flex:none;display:flex;gap:7px;align-items:center;background:white;border:1px solid #cfdbe3;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600}
+#download:hover,select:hover{border-color:var(--teal);color:var(--teal)}
+.tools,.modes,.stats,.filters,.heading,.source,.label{display:flex;align-items:center}
+.tools{justify-content:space-between;gap:12px;flex-wrap:wrap}
+.modes{background:#e3eaf0;border-radius:9px;padding:4px;gap:3px}
+.modes button{color:#54687b;font-weight:600;font-size:13px;padding:6px 15px;border-radius:6px}
+.modes [aria-pressed=true]{background:white;color:#006c64;box-shadow:0 1px 3px #14293c20}
+.filters{gap:8px;flex-wrap:wrap}
+select{background:white;border:1px solid #d6e0e7;border-radius:7px;padding:8px 10px;font-size:13px}
+.stats{gap:17px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:18px 1px 13px}
+.stats b{color:var(--ink)}.stats span:before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--color)}
+[data-t="增强"]{--color:#008362;--wash:#dcf6ed}
+[data-t="削弱"]{--color:#c34449;--wash:#ffe9e9}
+[data-t="调整"]{--color:#6253ba;--wash:#eeeafd}
+article{background:#fff;border-radius:13px;margin-bottom:18px;border:1px solid #dce5ec;box-shadow:0 3px 9px #223b5505;overflow:hidden}
+.heading{padding:15px 21px;border-bottom:1px solid var(--rule);gap:12px;flex-wrap:wrap}
+h2{font-size:21px;line-height:1.25;letter-spacing:-.4px}
+time{color:var(--muted);font-size:14px}
+.badge{border-radius:6px;color:var(--color);background:var(--wash);padding:3px 9px;font-size:13px;font-weight:600}
+.source{margin-left:auto;gap:14px;font-size:12px}
+.row{display:grid;grid-template-columns:minmax(185px,26%) 1fr 26px 1fr;align-items:center;gap:10px;padding:15px 0;margin:0 21px;line-height:1.65;overflow-wrap:anywhere}
+.row+.row{border-top:1px solid #edf1f4}
+.label{gap:10px;align-items:flex-start}
+.key{min-width:32px;text-align:center;font-weight:700;border-radius:6px;color:#405366;background:#edf2f6;padding:3px 5px;font-size:13px;flex-shrink:0}
+.label b{font-size:14px;display:block;margin-top:1px}
+.label small{color:var(--muted);font-size:12px;display:block;margin-top:1px}
+.old{color:var(--muted)}.arrow{font-size:20px;color:#8496a9;text-align:center}
+.new{color:var(--color);font-weight:600}
+.new.full{grid-column:2/-1}
+.kind{color:var(--color);font-size:11px;font-weight:600;margin-right:6px;white-space:nowrap}
+.end,.empty{color:var(--muted);text-align:center;font-size:13px;padding:14px}
+.empty{padding:42px 12px;background:white;border:1px solid var(--rule);border-radius:10px}
+.empty button{color:var(--teal);text-decoration:underline}
+dialog{border:none;border-radius:16px;width:min(92%,530px);color:var(--ink);padding:28px;line-height:1.9}
+dialog::backdrop{background:#0d213579}
+dialog p{margin-top:14px}
+dialog form{text-align:right;margin-top:20px}
+dialog button{padding:6px 18px;background:var(--teal);color:white;border-radius:8px}
+#mobile,#close,#shade{display:none}
+@media(max-width:1080px){aside{width:246px}main{margin-left:246px;padding:0 22px 42px}.row{grid-template-columns:168px 1fr 19px 1fr;margin:0 16px;gap:8px;font-size:13px}.source{gap:10px}.heading{padding:14px 16px}}
+@media(max-width:880px){main{margin:0}aside{display:none;width:min(330px,91vw)}.open aside{display:flex}.open #shade{display:block;position:fixed;inset:0;background:#10233688;z-index:2}#mobile,#close{display:inline-flex;align-items:center;font-size:15px;color:var(--teal);font-weight:600}#close{margin-left:auto;color:white}.top>b{display:none}}
+@media(max-width:620px){main{padding:0 13px 35px}.top{padding:15px 0}.hero{gap:12px;padding:6px 2px 20px}.hero .face{width:46px;height:46px;border-radius:9px}h1{font-size:21px}h1 small{font-size:13px;margin-left:7px}.hero p{font-size:11px}#download{padding:8px;font-size:0;gap:0}.tools,.filters{gap:7px}.modes button{padding:5px 10px}.filters{flex:1}select{flex:1;font-size:12px;padding:7px 4px}.stats{gap:12px;font-size:12px}.heading{gap:8px;padding:13px 12px}h2{font-size:18px}time{font-size:12px}.source{gap:8px;font-size:11px}.row{grid-template-columns:1fr 18px 1fr;margin:0 12px;padding:12px 0;gap:7px}.label{grid-column:1/-1;align-items:center;gap:7px}.label b,.label small{display:inline;font-size:13px;margin-right:6px}.label small{font-size:11px}.new.full{grid-column:1/-1}.key{font-size:12px;padding:1px 5px}.badge{font-size:12px;padding:2px 6px}}
+#sync{font-size:13px;margin:-4px 0 19px;padding:9px 13px;border-radius:7px;color:#546578;background:#e4ecf2}
+#sync.ok{background:#e1f4ee;color:#016753}#sync.warn{background:#fff0dc;color:#8b490e}
+.raw{padding:17px 22px 20px;line-height:1.9;font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}
+.raw p+p{margin-top:4px}.raw .topic{margin-top:13px;font-weight:700;color:#006e65}
+.raw .explain{color:#52667a;padding-bottom:3px}
+.raw .original-title{font-weight:700;font-size:16px;margin-bottom:7px}
+[data-t="未分类"]{--color:#687582;--wash:#edf1f5}
+.heading .source{flex-wrap:wrap}
+.note{color:var(--muted);font-size:12px;padding:12px 21px 0}
+.timeinfo{font-size:12px;color:var(--muted)}
+@media(max-width:620px){.raw{padding:13px 14px;font-size:14px}.heading .source{margin-left:0}.heading{gap:7px}.timeinfo{font-size:11px}}
+#summary{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:0 0 21px}
+.period{background:#fff;border:1px solid #dbe4ec;border-radius:12px;padding:14px 17px}
+.period header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.period small{color:var(--muted);font-size:12px}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);padding:10px 0 8px;gap:4px}
+.totals button{border-radius:6px;font-size:13px;color:var(--color);background:var(--wash);padding:5px 2px}
+.totals button:hover,.totals button[aria-pressed=true]{box-shadow:inset 0 0 0 1px currentColor}
+.totals strong{display:block;font-size:22px;line-height:1.25}
+.strip{display:flex;height:5px;border-radius:3px;overflow:hidden}
+.strip i{background:var(--color)}
+#upgrade:not([hidden]){display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#164a49;color:white;border-radius:10px;margin:0 0 18px;padding:14px 16px}
+#upgrade a{margin-left:auto;background:#a6f8dc;color:#103533;padding:4px 12px;border-radius:6px}
+#upgrade button{color:#e1f4ee}
+.release{padding:12px;border:1px solid var(--rule);border-radius:10px;margin-top:12px}
+.release button{color:var(--teal);margin-right:18px}
+#software{display:block;font-size:13px;color:var(--muted)}
+@media(max-width:710px){#summary{grid-template-columns:1fr;gap:8px;margin-bottom:15px}.period{padding:9px 12px}.totals{padding:6px 0}.totals strong{font-size:17px;display:inline;margin-right:4px}.totals button{font-size:12px}.hero{padding-bottom:14px}}
+/*SHEETS*/
+</style>
+</head>
+<body>
+<button id="shade" aria-label="关闭英雄列表"></button>
+<aside>
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 35 11v17l-15 10-15-10V11zM5 11l15 10 15-10M20 21v17M12 16v8l8 5 8-5v-8M14 8l6 4 6-4"/></svg><div><b>峡谷档案</b><p>英雄联盟 · 版本查询</p></div><button id="close" aria-label="关闭列表">✕</button></div>
+<label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="search" autocomplete="off" placeholder="英雄名、外号、英文或拼音" aria-label="搜索英雄"></label>
+<div id="total"></div><nav id="list" aria-label="选择英雄"></nav>
+<footer><span id="version"></span><button class="info">数据来源 ↗</button></footer>
+</aside>
+<main><div class="wrap">
+<div class="top"><b>英雄联盟　 /　 英雄改动记录</b><button id="mobile"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>选择英雄</button><button class="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.2"/></svg>更新与来源</button></div>
+<div id="sync" role="status"></div>
+<div id="upgrade" hidden role="status"><b id="updateText"></b><a id="goUpdate" target="_blank" rel="noopener noreferrer">查看新版并下载 ↗</a><button id="dismiss">稍后再说</button></div>
+<section class="hero"><div id="portrait"></div><div><h1 id="name"></h1><p id="sub"></p></div><button id="download" title="导出当前结果为 CSV" aria-label="导出当前结果为 CSV"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>导出 CSV</button></section>
+<section id="summary" aria-label="英雄改动统计"></section>
+<div class="tools"><div class="modes"><button id="recent">最近 10 次</button><button id="all">全部记录</button></div>
+<div class="filters"><select id="skill" aria-label="按技能筛选"><option value="">全部技能</option><option>属性</option><option>被动</option><option>Q</option><option>W</option><option>E</option><option>R</option></select><select id="type" aria-label="按版本整体类型筛选"><option value="">全部类型</option><option>增强</option><option>削弱</option><option>调整</option><option>未分类</option></select></div></div>
+<div id="stats" class="stats" aria-live="polite"></div><div id="cards"></div>
+</div></main>
+<dialog id="about"><h2>软件与数据更新</h2>
+<div class="release"><b id="program"></b><span id="software" role="status"></span><button id="checkRelease">检查软件更新</button><a id="releaseLink" target="_blank" rel="noopener noreferrer">GitHub 发布页 ↗</a></div>
+<p id="coverage"></p>
+<p>双击 Windows 版程序会联网核对<a href="https://lol.qq.com/news/index.shtml" target="_blank" rel="noopener noreferrer">腾讯英雄联盟公告</a>，更新最近版本和新增版本。浏览器内刷新只重新显示本次结果。国服原文保留英雄段落的文字与数值，省略网页图片、链接样式和缩进。合并发布的版本按同一份公告计一次。日期优先采用国服维护日。</p>
+<p>未取得国服段落时，标明“资料站记录”，沿用 <a href="https://soongi.top/zh-cn/patch-notes" target="_blank" rel="noopener noreferrer">Soongi</a> 字段。国际服日期参考<a href="https://wiki.leagueoflegends.com/en-us/Patch" target="_blank" rel="noopener noreferrer">历年版本表</a>与 <a href="https://support.riotgames.com/en-us/league-of-legends/gameplay/patch-schedule-league-of-legends" target="_blank" rel="noopener noreferrer">Riot 日程</a>。增强、削弱和调整是资料站的标签，独立于原文。缺少标签时显示未分类。</p>
+<p>每条英雄版本记录只计一次。近期固定取最新 10 条，不足 10 条按实际数量统计。调整和未分类单独统计。点击统计数字可查看对应记录。技能和类型筛选只影响下方明细。CSV 导出当前结果。</p>
+<p>本工具仅汇总来源收录的英雄直接改动。早期公告、热修复、重做、错误修复及特殊模式可能缺漏，不含装备或符文造成的间接影响。英雄检索词来自<a href="https://game.gtimg.cn/images/lol/act/img/js/heroList/hero_list.js" target="_blank" rel="noopener noreferrer">腾讯英雄资料</a>，头像使用本地资源。非官方工具。</p>
+<form method="dialog"><button>知道了</button></form></dialog>
+<script>
+'use strict';
+const db=/*DATA*/;
+/*UPDATE*/
+const $=id=>document.getElementById(id),heroes=db.heroes,ids=Object.keys(heroes),patches=Object.keys(db.patches);
+const esc=x=>String(x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+const norm=x=>x.toLowerCase().replace(/[\s·.’'\-]/g,'');
+const index=ids.map(id=>({id,keys:heroes[id].keys.map(norm)}));
+const link=(url,title)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+title+' ↗</a>';
+const source=v=>'https://soongi.top/zh-cn/patch-notes/'+v+'?patch='+v+'#patch-'+current;
+let current='Camille',recent=true,result=[],matches=[];
+function face(id){
+ if(!heroes[id].face)return '<span class="face" style="background:#226d70;text-align:center;line-height:38px;color:white">'+esc(heroes[id].title[0])+'</span>';
+ const [sheet,x,y]=heroes[id].face;
+ return '<span class="face i'+sheet+'" style="background-position:'+x+'% '+y+'%" aria-hidden="true"></span>';
+}
+function roster(){
+ const q=norm($('search').value);
+ matches=index.map(({id,keys})=>({id,s:!q?0:keys.slice(0,3).includes(q)?-2:heroes[id].initials===q?-1:keys.includes(q)?0:keys.some(k=>k.startsWith(q))?1:keys.some(k=>k.includes(q))?2:3})).filter(a=>a.s<3).sort((a,b)=>a.s-b.s).map(a=>a.id);
+ $('total').innerHTML='<span>英雄列表 · '+matches.length+'</span><span>最近改动</span>';
+ $('list').innerHTML=matches.map(id=>{
+  const h=heroes[id];return '<button class="pick" data-id="'+id+'" aria-current="'+(id===current)+'">'+face(id)+'<div><strong>'+esc(h.name)+'</strong><small>'+esc(h.title)+'</small></div><span>'+h.history[0].v+'</span></button>';
+ }).join('')||'<p style="text-align:center;color:#b8cada;padding:20px 0">没有匹配的英雄</p>';
+ $('list').scrollTop=0;
+}
+function choose(id){
+ current=id;
+ $('search').value='';$('type').value='';$('skill').value='';recent=true;
+ roster();document.querySelector('.pick[aria-current=true]').scrollIntoView({block:'start'});
+ document.body.classList.remove('open');
+ const h=heroes[id];
+ $('portrait').innerHTML=face(id);
+ $('name').innerHTML=esc(h.name)+'<small>'+esc(h.title)+'</small>';
+ $('sub').textContent='共收录 '+h.history.length+' 次改动  ·  最近更新 '+db.patches[h.history[0].v].date;
+ document.title=h.name+' · 英雄版本查询';
+ draw();
+}
+function row([key,name,label,before,after,t]){
+ const sub=name&&name!==key&&!['基础属性','综合'].includes(name)?esc(name):'';
+ return '<div class="row" data-t="'+t+'"><div class="label"><span class="key">'+key+'</span><div><b>'+esc(label)+'</b><small><span class="kind">'+t+'</span>'+sub+'</small></div></div>'+
+ (before?'<div class="old">'+esc(before)+'</div><div class="arrow" aria-label="改为">→</div>':'')+
+ '<div class="new'+(before?'':' full')+'">'+esc(after)+'</div></div>';
+}
+function original(text){
+ return '<div class="raw">'+text.split('\n').map((s,i)=>{
+  const cls=i===0?'original-title':/^(?:【?被动|基础属性|基础数值|[QWER][ \-—–：技能])/.test(s)&&s.length<38?'topic':i===1&&s.length>25?'explain':'';
+  return '<p class="'+cls+'">'+esc(s)+'</p>';
+ }).join('')+'</div>';
+}
+function versionName(p){
+ const m=db.patches[p.v];
+ return p.original&&m.numbers?.length>1?m.numbers.join(' + '):p.v;
+}
+function card(p){
+ const meta=db.patches[p.v],raw=!!p.original;
+ const urls=(meta.url?link(meta.url,raw?'国服公告原文':'公告'):'')+(raw?'':link(source(p.v),'资料站明细'));
+ const stamp=meta.kind||'国际服';
+ return '<article><div class="heading"><h2>'+esc(versionName(p))+'</h2><span class="badge" data-t="'+p.type+'" title="资料站分类">'+p.type+'</span><div class="timeinfo">'+stamp+' <time>'+meta.date+'</time></div><div class="source">'+urls+'</div></div>'+
+ (raw?original(p.original):'<div class="note">资料站记录 · 未取得该英雄的国服原文</div>'+p.rows.map(row).join(''))+'</article>';
+}
+function hasSkill(p,k){
+ if(!k||p.rows.some(r=>r[0]===k))return true;
+ if(!p.original)return false;
+ return k==='属性'?/基础属性|基础数值|成长属性/.test(p.original):k==='被动'?p.original.includes('被动'):new RegExp('(?:^|\\n|【)'+k+'(?:[\\s\\-—–：技能]|$)').test(p.original);
+}
+function summary(history){
+ const kinds=['增强','削弱','调整','未分类'];
+ return [history,history.slice(0,10)].map((items,i)=>{
+  const counts=kinds.map(t=>items.filter(p=>p.type===t).length);
+  const label=i?'最近 '+items.length+' 次':'全部历史';
+  return '<div class="period"><header><b>'+label+'</b><small>'+items.at(-1).v+' 至 '+items[0].v+' · 共 '+items.length+' 次</small></header>'+
+   '<div class="totals">'+kinds.map((t,n)=>'<button data-t="'+t+'" data-range="'+i+'" aria-pressed="'+(recent===!!i&&$('type').value===t)+'" title="查看'+label+'中的'+t+'记录"><strong>'+counts[n]+'</strong>'+t+'</button>').join('')+'</div>'+
+   '<div class="strip" aria-hidden="true">'+counts.map((n,k)=>'<i data-t="'+kinds[k]+'" style="flex:'+n+'"></i>').join('')+'</div></div>';
+ }).join('');
+}
+$('summary').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ recent=b.dataset.range==='1';$('skill').value='';
+ $('type').value=b.getAttribute('aria-pressed')==='true'?'':b.dataset.t;draw();
+};
+function draw(){
+ $('recent').setAttribute('aria-pressed',recent);$('all').setAttribute('aria-pressed',!recent);
+ const t=$('type').value,k=$('skill').value;
+ const history=heroes[current].history;
+ $('summary').innerHTML=summary(history);
+ const match=p=>(!t||p.type===t)&&hasSkill(p,k);
+ const filtered=history.filter(match);
+ result=recent?history.slice(0,10).filter(match):filtered;
+ $('stats').textContent=(recent?'最近 '+Math.min(history.length,10)+' 次':'全部历史')+' · '+[k,t].filter(Boolean).join(' ')+' 显示 '+result.length+' 条记录';
+ $('download').disabled=!result.length;
+ $('cards').innerHTML=result.length?result.map(card).join('')+'<div class="end">'+(filtered.length>result.length?'<button id="more">查看全部 '+filtered.length+' 次改动 ↓</button>':'已显示全部符合条件的记录')+'</div>':'<div class="empty">没有符合条件的版本　<button id="reset">清空筛选</button></div>';
+ window.scrollTo(0,0);
+}
+function csv(){
+ const h=heroes[current],lines=[['英雄','名称','版本','日期','日期口径','资料站分类','国服公告原文','技能','技能名称','项目','改动前','改动后','单项方向','来源']];
+ for(const p of result){
+  const m=db.patches[p.v],prefix=[h.name,h.title,'V'+versionName(p),m.date,m.kind||'国际服',p.type];
+  if(p.original)lines.push([...prefix,p.original,'','','','','','',m.url]);
+  else for(const r of p.rows)lines.push([...prefix,'',...r,source(p.v)]);
+ }
+ const safe=s=>'"'+(/^[=+@\-\t\r]/.test(s)?"'":'')+s.replace(/"/g,'""')+'"';
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(line=>line.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ a.download=h.name+'-版本改动.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+$('list').onclick=e=>{const b=e.target.closest('.pick');if(b)choose(b.dataset.id)};
+$('search').oninput=roster;
+$('search').onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&matches.length){choose(matches[0]);$('search').blur()}};
+$('type').onchange=$('skill').onchange=draw;
+$('recent').onclick=()=>{recent=true;draw()};
+$('all').onclick=()=>{recent=false;draw()};
+$('cards').onclick=e=>{if(e.target.id==='more')$('all').click();if(e.target.id==='reset')choose(current)};
+$('download').onclick=csv;
+$('mobile').onclick=()=>{document.body.classList.add('open');$('search').focus()};
+$('close').onclick=$('shade').onclick=()=>document.body.classList.remove('open');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('open');if(e.key==='/'&&!$('about').open&&document.activeElement!==$('search')){e.preventDefault();$('mobile').click()}});
+document.querySelectorAll('.info').forEach(el=>el.onclick=()=>$('about').showModal());
+/*RELEASE*/
+$('coverage').textContent='本次收录 '+ids.length+' 位英雄，收录 '+patches.at(-1)+' 至 '+patches[0]+' 之间的 '+patches.length+' 个版本。';
+choose(current);
+</script>
+</body>
+</html>
